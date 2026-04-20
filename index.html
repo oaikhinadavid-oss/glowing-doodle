@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickFix Global | Lagos Automotive Command</title>
+    
+    <!-- PWA App Settings -->
+    <link rel="manifest" href='data:application/manifest+json,{"name":"QuickFix Singularity","short_name":"QuickFix","start_url":"index.html","display":"standalone","background_color":"#020617","theme_color":"#22D3EE","icons":[{"src":"https://cdn-icons-png.flaticon.com/512/2333/2333441.png","sizes":"512x512","type":"image/png"}]}'>
+    <meta name="theme-color" content="#020617">
+
+    <!-- Assets -->
+    <script src="https://js.paystack.co/v1/inline.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --obsidian: #020617; --slate: #0F172A; --cyan: #22D3EE;
+            --neon: #10B981; --danger: #F43F5E; --gold: #F59E0B;
+            --border: rgba(255, 255, 255, 0.08);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background-color: var(--obsidian); color: #F8FAFC; line-height: 1.6; overflow-x: hidden; }
+
+        /* Security Banner */
+        .scam-banner { background: var(--danger); color: white; text-align: center; padding: 12px; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; position: sticky; top: 0; z-index: 1100; border-bottom: 2px solid rgba(0,0,0,0.3); }
+
+        header { padding: 20px 6%; display: flex; justify-content: space-between; align-items: center; background: rgba(2, 6, 23, 0.9); backdrop-filter: blur(15px); position: sticky; top: 43px; z-index: 1000; border-bottom: 1px solid var(--border); }
+        .logo { font-size: 1.3rem; font-weight: 800; color: white; text-decoration: none; }
+        .logo span { color: var(--cyan); }
+
+        .mode-toggle { display: flex; background: var(--slate); padding: 4px; border-radius: 10px; border: 1px solid var(--border); }
+        .mode-btn { padding: 8px 15px; border-radius: 8px; border: none; background: transparent; color: #64748B; font-size: 0.65rem; font-weight: 800; cursor: pointer; }
+        .mode-btn.active { background: var(--cyan); color: var(--obsidian); }
+
+        /* Market Intelligence */
+        .market-intel { max-width: 900px; margin: 30px auto; padding: 20px; background: rgba(34, 211, 238, 0.03); border-radius: 16px; border: 1px solid var(--border); }
+        .intel-header { display: flex; justify-content: space-between; align-items: center; font-size: 0.65rem; font-weight: 800; color: var(--cyan); text-transform: uppercase; margin-bottom: 15px; }
+        .price-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+        .price-node { background: var(--slate); padding: 15px; border-radius: 12px; border: 1px solid var(--border); }
+        .price-node b { color: var(--gold); display: block; font-size: 0.95rem; margin-top: 5px; }
+
+        /* Command Bar */
+        .command-bar { max-width: 900px; margin: 0 auto 50px; background: var(--slate); padding: 10px; border-radius: 20px; border: 1px solid var(--border); display: grid; grid-template-columns: 1fr 1fr 1fr 1.5fr; gap: 10px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); }
+        @media (max-width: 768px) { .command-bar { grid-template-columns: 1fr 1fr; } .command-bar input { grid-column: span 2; } }
+        select, .command-bar input, .tech-field { background: transparent; border: none; padding: 15px; color: white; font-weight: 600; outline: none; font-size: 0.85rem; }
+        select { border-right: 1px solid var(--border); }
+
+        /* Container & Cards */
+        .container { padding: 0 6% 100px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 30px; }
+        .card { background: var(--slate); border-radius: 28px; padding: 30px; border: 1px solid var(--border); position: relative; transition: 0.3s; overflow: hidden; }
+        .card:hover { border-color: var(--cyan); transform: translateY(-5px); }
+
+        .profile-wrap { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; }
+        .profile-img { width: 60px; height: 60px; border-radius: 50%; border: 2px solid var(--cyan); object-fit: cover; background: #000; }
+        .stars { color: var(--gold); font-size: 0.75rem; font-weight: 800; }
+
+        .btn-action { width: 100%; padding: 18px; border-radius: 14px; font-weight: 800; text-transform: uppercase; cursor: pointer; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 0.9rem; border: none; margin-bottom: 10px; transition: 0.3s; }
+        .btn-call { background: var(--cyan); color: var(--obsidian); }
+        .btn-gps { background: transparent; border: 1px solid var(--neon); color: var(--neon); }
+
+        /* Portals */
+        .portal { display: none; }
+        .portal.active-portal { display: block; }
+
+        /* Technician Console */
+        .tech-card { max-width: 480px; margin: 40px auto; background: var(--slate); padding: 35px; border-radius: 32px; border: 1px solid var(--cyan); }
+        .tech-label { font-size: 0.6rem; font-weight: 800; color: var(--cyan); text-transform: uppercase; margin-bottom: 10px; display: block; }
+        .tech-input { width: 100%; background: var(--obsidian); border: 1px solid var(--border); padding: 15px; border-radius: 12px; color: white; margin-bottom: 15px; outline: none; }
+        textarea.tech-input { height: 100px; resize: none; }
+
+        /* Payment & Certificate Overlay */
+        #payment-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(2,6,23,0.98); z-index: 2000; justify-content: center; align-items: center; padding: 20px; overflow-y: auto; }
+        .payment-card { background: var(--slate); padding: 40px; border-radius: 32px; border: 1px solid var(--neon); text-align: center; max-width: 450px; width: 100%; }
+        .amt-display { font-size: 3.5rem; font-weight: 800; color: white; margin: 15px 0; }
+
+        #cert-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--obsidian); z-index: 5000; padding: 20px; overflow-y: auto; flex-direction: column; align-items: center; }
+        .certificate { background: white; color: #333; width: 100%; max-width: 500px; padding: 40px; border: 15px solid var(--obsidian); position: relative; text-align: center; }
+
+        footer { text-align: center; padding: 60px 6%; color: #475569; font-size: 0.7rem; border-top: 1px solid var(--border); }
+    </style>
+</head>
+<body>
+
+<div class="scam-banner">⚠️ SCAM ALERT: ANY TECHNICIAN ASKING FOR CASH IS IN VIOLATION. PAY ONLINE FOR 7-DAY WARRANTY & CERTIFICATE. ⚠️</div>
+
+<header>
+    <a href="#" class="logo">QUICK<span>FIX</span> GLOBAL</a>
+    <div class="mode-toggle">
+        <button id="client-btn" class="mode-btn active" onclick="switchPortal('client')">CLIENT</button>
+        <button id="tech-btn" class="mode-btn" onclick="switchPortal('tech')">TECHNICIAN</button>
+    </div>
+</header>
+
+<!-- CLIENT PORTAL -->
+<div id="client-portal" class="portal active-portal">
+    <div class="hero">
+        <h1>Lagos Automotive Command.</h1>
+        <p>Verified mechanics. Real-time GPS matching. Digital service history.</p>
+    </div>
+
+    <!-- MARKET INTELLIGENCE -->
+    <div class="market-intel">
+        <div class="intel-header"><span>Market Intelligence Index</span><span style="color:var(--neon)">Status: Live</span></div>
+        <div class="price-grid">
+            <div class="price-node"><span>Brake Pads (Toyota)</span><b>₦8.5k - ₦15k</b></div>
+            <div class="price-node"><span>Synthetic Oil (5L)</span><b>₦25k - ₦38k</b></div>
+            <div class="price-node"><span>Fuel Pump (Honda)</span><b>₦18k - ₦28k</b></div>
+        </div>
+        <p style="font-size:0.55rem; color:#64748B; text-align:center; margin-top:10px;">*Market estimates. Final costs vary with FX and part quality.</p>
+    </div>
+
+    <div class="command-bar" style="padding: 0 6%;">
+        <select id="serviceSelect" onchange="runSearch()"><option value="all">SERVICE</option><option value="oil">Oil Change</option><option value="engine">Engine</option><option value="brake">Brakes</option></select>
+        <select id="brandSelect" onchange="runSearch()"><option value="all">BRAND</option><option value="toyota">Toyota</option><option value="honda">Honda</option></select>
+        <select id="areaSelect" onchange="runSearch()"><option value="all">LAGOS AREA</option><option value="Ikeja">Ikeja</option><option value="Lekki">Lekki</option></select>
+        <input type="text" id="streetInput" placeholder="SEARCH STREET..." onkeyup="runSearch()">
+    </div>
+
+    <div class="container">
+        <div id="status-msg" style="text-align:center; font-weight:800; color:var(--cyan);">SYNCING SECURE NETWORK...</div>
+        <div class="grid" id="mechanic-list"></div>
+    </div>
+</div>
+
+<!-- TECHNICIAN PORTAL -->
+<div id="tech-portal" class="portal">
+    <div class="tech-card">
+        <h2 style="color:white; margin-bottom:25px;">Service Console</h2>
+        <label class="tech-label">Client WhatsApp Phone</label>
+        <input type="text" id="client-phone" class="tech-input" placeholder="080...">
+        <label class="tech-label">Diagnostic Report (Work Done)</label>
+        <textarea id="diag-report" class="tech-input" placeholder="What did you fix? This appears on the Certificate."></textarea>
+        <label class="tech-label">Total Service Charge (₦)</label>
+        <input type="number" id="final-amt" class="tech-input" placeholder="0.00">
+        <button onclick="sendProfessionalInvoice()" class="btn-action btn-call">Generate & Send Invoice</button>
+    </div>
+</div>
+
+<!-- PAYMENT & RATING OVERLAY -->
+<div id="payment-overlay">
+    <div class="payment-card">
+        <div id="pay-section">
+            <div style="color:var(--neon); font-weight:800; font-size:0.7rem; letter-spacing:2px; text-transform:uppercase;">Invoice Verified</div>
+            <div id="display-report" style="background:rgba(255,255,255,0.02); padding:15px; border-radius:10px; margin:15px 0; font-size:0.8rem; text-align:left; border:1px solid var(--border);"></div>
+            <div class="amt-display" id="display-amt">₦0</div>
+            <button class="btn-action" style="background:var(--neon); color:black;" onclick="processFinalPayment()">Pay Now & Get Certificate</button>
+        </div>
+    </div>
+</div>
+
+<!-- CERTIFICATE VIEW -->
+<div id="cert-overlay">
+    <div class="certificate">
+        <h2 style="text-transform:uppercase; border-bottom:2px solid #000; padding-bottom:10px;">Service Certificate</h2>
+        <p style="font-size:0.8rem; margin-top:20px;">Vehicle professionally serviced by Verified Technician</p>
+        <h3 id="cert-tech-name" style="margin:10px 0;">QuickFix Professional</h3>
+        <div style="background:#f4f4f4; padding:15px; margin:20px 0; border-radius:8px; text-align:left;">
+            <p style="font-size:0.6rem; font-weight:800; color:#666;">REPORT:</p>
+            <p id="cert-report" style="font-size:0.75rem; font-weight:600;"></p>
+        </div>
+        <p style="font-size:0.7rem;"><b>DATE:</b> <span id="cert-date"></span></p>
+        <p style="font-size:0.6rem; color:var(--neon); font-weight:800; margin-top:20px;">7-DAY GLOBAL WARRANTY VALIDATED</p>
+    </div>
+    <button onclick="window.print()" class="btn-action btn-call" style="max-width:300px; margin-top:20px;">Download / Print</button>
+    <button onclick="location.reload()" style="color:white; background:transparent; border:none; margin-top:10px; cursor:pointer;">Close</button>
+</div>
+
+<footer>
+    <p>&copy; 2026 QUICKFIX GLOBAL INFRASTRUCTURE. DATA SECURED.</p>
+</footer>
+
+<script>
+    // 1. KEYS
+    const paystackPublicKey = 'pk_test_PASTE_YOUR_KEY_HERE'; 
+    const ownerWhatsApp = '2348104270230'; 
+    const sheetUrl = 'https://docs.google.com/spreadsheets/d/1wj_SzI7EkcjIeZPhc5X5cPcCXyvMtMl4HIL5Ic-xkKQ/export?format=csv';
+
+    function switchPortal(mode) {
+        document.getElementById('client-portal').classList.toggle('active-portal', mode === 'client');
+        document.getElementById('tech-portal').classList.toggle('active-portal', mode === 'tech');
+        document.getElementById('client-btn').classList.toggle('active', mode === 'client');
+        document.getElementById('tech-btn').classList.toggle('active', mode === 'tech');
+    }
+
+    let allMechanics = [];
+
+    async function loadData() {
+        try {
+            const response = await fetch(sheetUrl);
+            const text = await response.text();
+            const rows = text.split('\n').filter(r => r.trim() !== "").slice(1);
+            allMechanics = rows.map((row) => {
+                const cols = row.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/);
+                return { name: cols[0], area: cols[1], phone: cols[2], service: cols[3], address: cols[4], rating: parseFloat(cols[9]) || 5.0, photo: cols[10] };
+            }).sort((a,b) => b.rating - a.rating);
+            document.getElementById('status-msg').style.display = "none";
+            renderCards(allMechanics);
+        } catch (e) { }
+
+        const urlParams = new URLSearchParams(window.location.search);
+        if(urlParams.has('pay')) {
+            document.getElementById('display-amt').innerText = "₦" + parseInt(urlParams.get('pay')).toLocaleString();
+            document.getElementById('display-report').innerText = "Report: " + (atob(urlParams.get('report')) || "Complete");
+            document.getElementById('payment-overlay').style.display = 'flex';
+        }
+    }
+
+    function renderCards(data) {
+        const list = document.getElementById('mechanic-list');
+        list.innerHTML = "";
+        data.forEach(m => {
+            const waPhone = m.phone.replace(/[^0-9]/g, '').startsWith('0') ? '234'+m.phone.substring(1) : m.phone.replace(/[^0-9]/g, '');
+            list.innerHTML += `
+                <div class="card">
+                    <div class="profile-wrap">
+                        <img src="${m.photo || 'https://cdn-icons-png.flaticon.com/512/149/149071.png'}" class="profile-img">
+                        <div class="tech-info"><h3>${m.name}</h3><div class="stars"><i class="fas fa-star" style="color:var(--gold)"></i> ${m.rating} Excellence</div></div>
+                    </div>
+                    <div class="tech-meta">${m.service} Specialist | ${m.area}</div>
+                    
+                    <!-- PRIORITY #1: CONTACT MECHANIC -->
+                    <a href="tel:${m.phone}" class="btn-action btn-call">CALL TECHNICIAN NOW</a>
+                    <a href="https://wa.me/${waPhone}?text=Hello_${m.name},_I_need_your_service_via_QuickFix." class="btn-action btn-gps" style="background:var(--neon); color:black;">WHATSAPP LOCATION</a>
+                </div>
+            `;
+        });
+    }
+
+    function sendProfessionalInvoice() {
+        const phone = document.getElementById('client-phone').value;
+        const report = document.getElementById('diag-report').value;
+        const amt = document.getElementById('final-amt').value;
+        if(!phone || !report || !amt) return alert("All fields required");
+        const link = `${window.location.href.split('?')[0]}?pay=${amt}&report=${btoa(report)}`;
+        
+        // Open WhatsApp to Client (Priority)
+        window.open(`https://wa.me/${phone}?text=${encodeURIComponent('Job Finished! View Report & Pay here for 7-Day Warranty: ' + link)}`);
+        
+        // Notify You (Secondary)
+        setTimeout(() => {
+            window.open(`https://wa.me/${ownerWhatsApp}?text=${encodeURIComponent('💰 INVOICE LOGGED: Technician sent ₦'+amt+' invoice to '+phone)}`, '_blank');
+        }, 1000);
+    }
+
+    function processFinalPayment() {
+        const amt = new URLSearchParams(window.location.search).get('pay');
+        const report = atob(new URLSearchParams(window.location.search).get('report'));
+        PaystackPop.setup({
+            key: paystackPublicKey,
+            email: "ops@quickfix.ng",
+            amount: amt * 100,
+            callback: function() {
+                document.getElementById('payment-overlay').style.display = 'none';
+                document.getElementById('cert-overlay').style.display = 'flex';
+                document.getElementById('cert-date').innerText = new Date().toLocaleDateString();
+                document.getElementById('cert-report').innerText = report;
+                
+                // Notify You of Success
+                window.open(`https://wa.me/${ownerWhatsApp}?text=${encodeURIComponent('✅ SUCCESS: Client paid ₦'+amt+'. Commission secured.')}`, '_blank');
+            }
+        }).openIframe();
+    }
+
+    function runSearch() {
+        const service = document.getElementById('serviceSelect').value.toLowerCase();
+        const brand = document.getElementById('brandSelect').value.toLowerCase();
+        const area = document.getElementById('areaSelect').value.toLowerCase();
+        const street = document.getElementById('streetInput').value.toLowerCase();
+        renderCards(allMechanics.filter(m => (service==='all' || m.service.toLowerCase().includes(service)) && (brand==='all' || m.service.toLowerCase().includes(brand)) && (area==='all' || m.area.toLowerCase()===area) && (m.address.toLowerCase().includes(street) || m.name.toLowerCase().includes(street))));
+    }
+
+    loadData();
+</script>
+</body>
+</html>
